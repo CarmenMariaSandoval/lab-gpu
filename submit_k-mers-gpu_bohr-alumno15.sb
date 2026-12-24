@@ -1,0 +1,27 @@
+#!/bin/bash
+#SBATCH -p hpc-bio-bohr-excl
+#SBATCH --chdir=/home/alumno15/Lab6
+#SBATCH -J kmers-gpu
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --time=01:00:00
+#SBATCH --output=salida-kmers-%j.out
+
+echo "Trabajo $SLURM_JOB_ID en $(hostname) - $(date)"
+
+module load anaconda/2025.06
+module load cuda/12.3
+
+time ipython k-mers-gpu-alumno15.ipynb 300 1000
+time ipython k-mers-gpu-alumno15.ipynb 3000 1000
+time ipython k-mers-gpu-alumno15.ipynb 300 10000
+
+echo
+echo "RESUMEN (tiempos en segundos)"
+echo "| N | LENGTH | k | Original | CuPy con copia | CuPy sin copia | PyTorch con copia | PyTorch sin copia |"
+echo "|---|---|---|---|---|---|---|---|"
+grep -h "^| [0-9]" salida-kmers-$SLURM_JOB_ID.out | cat
+
+module unload cuda/12.3
+module unload anaconda/2025.06
+echo "Fin: $(date)"
